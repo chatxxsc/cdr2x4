@@ -1,5 +1,25 @@
 # cdr2x4
 
+**在线 Demo / Live demo：https://chatxxsc.github.io/cdr2x4/**　·　[MIT License](LICENSE)
+
+![screenshot](web/screenshot.png)
+
+## English
+
+`cdr2x4` downgrades high-version CorelDRAW `.cdr` files (v1600+, i.e. CDR 12 – 2024) to the legacy **X4 (1400)** format, and exports curve-only SVG paths (mm true scale, pure `<path>`) that can be pasted straight into Illustrator or any canvas tool. Everything runs locally in the browser — no upload, no server.
+
+Three implementations share the same format rules and are cross-checked byte-for-byte:
+
+- **`rust/`** — production code: one crate builds the CLI (`cdr2x4`), a `cdylib` exposing the same C ABI, and a WebAssembly module (`cdr2x4.wasm`, hand-written ABI, no wasm-bindgen). Reports real per-stage progress via the single wasm import `env.cdr_progress(stage, permille)`.
+- **`web/`** — dependency-free web UI (`index.html` + `cdr2x4.js`): drag & drop, conversion in a persistent Web Worker (page stays responsive), deterministic progress bar (percent · stage · elapsed), and an SVG panel with live preview, one-click copy and `.svg` download. Works from a static host or by double-clicking `index.html` (`file://`).
+- **`src_python/`** — the original Python 3 prototype (`cdr2x4.py`, `x4_pack.py`, `cdr2svg.py` and helpers) kept as the reference implementation.
+
+Input that is already X4 (1400) is passed through byte-for-byte; non-X4 legacy versions are rejected with a clear message. Bitmaps, non-outlined text, gradients and strokes are out of scope for SVG export (outlined text is a curve and is exported). Test vectors and generated artifacts are not included in the repo.
+
+Build: `cd rust && cargo build --release` (CLI) / `cargo build --release --target wasm32-unknown-unknown` (wasm, then copy to `web/`, see below). License: MIT.
+
+---
+
 CorelDRAW 高版本 `.cdr`（CDR 12～2024，版本号 1600+）→ **X4（1400）降级转换**，并支持把文档里的**路径类对象（曲线）导出为 SVG**（纯 `<path>`、mm 实际尺寸，可直接粘贴进 Illustrator 等矢量工具）。全部在本地完成，不上传任何文件。
 
 包含三套同口径实现（互为参照）：
@@ -25,7 +45,8 @@ CorelDRAW 高版本 `.cdr`（CDR 12～2024，版本号 1600+）→ **X4（1400�
 
 ### Web（推荐）
 
-直接双击 `web/index.html`（`file://` 会自动回退加载 base64 内嵌的 `web/cdr2x4.wasm.js`）；或把 `web/` 下 `index.html / cdr2x4.js / cdr2x4.wasm` 拷到静态目录部署。
+- 在线 Demo：<https://chatxxsc.github.io/cdr2x4/>（GitHub Pages 直接托管 `web/`，由 `.github/workflows/pages.yml` 自动部署）
+- 本地：直接双击 `web/index.html`（`file://` 会自动回退加载 base64 内嵌的 `web/cdr2x4.wasm.js`）；或把 `web/` 下 `index.html / cdr2x4.js / cdr2x4.wasm` 拷到自己的静态目录部署。
 
 JS API（详见 `web/README.md`）：
 
@@ -81,3 +102,7 @@ python cdr2svg.py 输入X4.cdr 输出.svg       # 从 X4 布局的 .cdr 导出�
 - SVG 导出只包含曲线对象（`loda chunkType=3`；已转曲文字也是曲线）；位图、未转曲文字、渐变/图案填充、描边不导出。
 - wasm32 线性内存峰值约为源文件的 15～20 倍（55 MB 样本约 1.1 GB），桌面浏览器无压力，移动端建议单文件 ≤ 30 MB。
 - 输出 X4 文件建议在 CorelDRAW X4 中打开核对文字与版式后再投入生产。
+
+## License
+
+[MIT](LICENSE) © 2026 chatxxsc
