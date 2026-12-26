@@ -1,6 +1,6 @@
 # cdr2x4
 
-** 在线 Demo / Live demo：https://chatxxsc.github.io/cdr2x4/ **　·　[MIT License](LICENSE)
+在线 Demo / Live demo：https://chatxxsc.github.io/cdr2x4/　·　[MIT License](LICENSE)
 
 ![screenshot](web/screenshot.png)
 
